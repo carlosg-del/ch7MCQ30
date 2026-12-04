@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 7 – Algorithm design and problem solving | IGCSE Computer Science</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#d9e0ea;--paper:#f4f6fa;--blue:#2457a7;--blue2:#eaf1ff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#172b4d;color:white;padding:28px 20px}header .wrap,main{max-width:900px;margin:auto}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.76rem;color:#c8d8f5;font-weight:700}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:7px 0}
+header p{margin:8px 0 0;color:#dce6f6}
+main{padding:22px 16px 60px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.progress-wrap{height:8px;background:#e0e6ef;border-radius:20px;overflow:hidden;margin:10px 0 18px}
+#progress{height:100%;width:0;background:var(--blue);transition:width .2s}
+.panel,.question{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #17203308}
+.panel h2{font-size:1.05rem;margin:0 0 8px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.stat strong{color:var(--ink)}
+.question{padding:22px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.qnum{font-weight:800;color:var(--blue)}
+.topic{font-size:.78rem;color:#475467;background:#f0f3f8;border-radius:20px;padding:4px 10px}
+.prompt{font-size:1.08rem;font-weight:650;margin:0 0 16px}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#8aa8dc;background:#f8faff}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option.selected{border-color:var(--blue);background:var(--blue2)}
+.option.correct{border-color:#42a879;background:#edfaf3}
+.option.incorrect{border-color:#e58b83;background:#fff1f0}
+.feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:9px;font-size:.94rem}
+.feedback.show{display:block}.feedback.good{background:#edfaf3;color:#135c3a}.feedback.bad{background:#fff1f0;color:#8e2018}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:9px;padding:11px 17px;font-weight:700;font-size:.95rem;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e9edf4;color:#24324a}.primary:disabled{opacity:.45;cursor:not-allowed}
+#results{display:none}.result-score{font-size:2.2rem;font-weight:800;color:var(--blue)}
+.review-item{border-top:1px solid var(--line);padding:12px 0}.review-item strong{display:block}
+.small{color:var(--muted);font-size:.88rem}
+@media print{body{background:white}header{background:white;color:black;padding:10px 0}header p,.kicker{color:#333}.controls,.progress-wrap,.topline button{display:none!important}.panel,.question{box-shadow:none;break-inside:avoid}.feedback{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">Cambridge IGCSE Computer Science · Chapter quiz</div><h1>Chapter 7: Algorithm design and problem solving</h1><p>30 exam-style multiple-choice questions · based on the Chapter 7 textbook content and exam-style question themes</p></div></header>
+<main>
+<section class="panel">
+<h2>How to use this quiz</h2>
+<p>Choose the <b>best answer</b> for each question. The distractors are designed around common misunderstandings, so read the wording and units carefully. Submit when you have answered all 30 questions to see your score and explanations.</p>
+<div class="stats"><span class="stat">Questions: <strong>30</strong></span><span class="stat">Suggested time: <strong>30–40 minutes</strong></span><span class="stat">Scoring: <strong>1 mark each</strong></span></div>
+</section>
+<div class="topline"><div><b id="counter">Question 1 of 30</b> <span class="small" id="answered">· 0 answered</span></div><button class="secondary" onclick="window.print()">Print</button></div>
+<div class="progress-wrap"><div id="progress"></div></div>
+<div id="quiz"></div>
+<div class="controls"><button class="secondary" id="prev">Previous</button><button class="primary" id="next">Next question</button><button class="primary" id="submit" style="display:none">Submit quiz</button></div>
+<section class="panel" id="results">
+<h2>Quiz results</h2><div class="result-score" id="score"></div><p id="comment"></p>
+<div class="controls"><button class="primary" onclick="sendReport()">Submit performance report by email</button><button class="secondary" onclick="restart()">Try again</button><button class="secondary" onclick="window.print()">Print results</button></div><p class="small">The email will open in Gmail with your score and answer-by-answer report ready to send.</p>
+<h2>Answer review</h2><div id="review"></div>
+</section>
+</main>
+<script>
+const questions = [{"topic": "Program development life cycle", "q": "Which sequence gives the five stages of the program development life cycle in the correct order?", "opts": ["Analysis → design → coding → testing → maintenance", "Analysis → coding → design → maintenance → testing", "Design → analysis → testing → coding → maintenance", "Analysis → testing → coding → design → maintenance"], "a": 0, "why": "The five stages are analysis, design, coding, testing and maintenance, in that order."}, {"topic": "Analysis", "q": "What is the main purpose of the analysis stage?", "opts": ["To write and debug the final program code", "To investigate the problem and produce a clear specification of what the program must do", "To decide which programming language has the shortest commands before any solution is designed or implemented", "To install the completed system and train its users"], "a": 1, "why": "Analysis defines the problem and establishes the requirements specification before a solution is designed."}, {"topic": "Abstraction", "q": "A programmer designing a route-planning system ignores the colour of buildings because it is irrelevant to finding a route. Which technique is being used?", "opts": ["Verification", "Stepwise refinement", "Abstraction", "Testing"], "a": 2, "why": "Abstraction keeps the key information needed to solve a problem and discards unnecessary detail."}, {"topic": "Decomposition", "q": "A large problem is divided into smaller, manageable problems that can be solved separately. What is this process called?", "opts": ["Iteration", "Validation while keeping the overall system structure unchanged", "Simulation", "Decomposition"], "a": 3, "why": "Decomposition breaks a complex problem into smaller component parts or sub-problems."}, {"topic": "Top-down design", "q": "What is meant by top-down design?", "opts": ["Breaking a system into sub-systems, then repeatedly dividing these into smaller sub-systems until each performs a single action", "Writing the program from the last instruction to the first", "Testing the complete system before testing any individual component", "Combining several unrelated systems into one large program"], "a": 0, "why": "Top-down design decomposes a system hierarchically into smaller sub-systems. The textbook also refers to this as stepwise refinement."}, {"topic": "Computer system components", "q": "Which set lists the four component parts used when decomposing a computer system in this chapter?", "opts": ["Hardware, software, users and networks", "Inputs, processes, outputs and storage", "Analysis, design, coding and testing", "Variables, constants, operators and arrays"], "a": 1, "why": "The four parts are inputs, processes, outputs and storage."}, {"topic": "Structure diagrams", "q": "What does a structure diagram show?", "opts": ["The exact values stored in every variable during execution", "The order in which individual instructions are executed", "A hierarchical breakdown of a system into sub-systems", "The results produced by a program after testing"], "a": 2, "why": "Structure diagrams show top-down design as a hierarchy of systems and sub-systems."}, {"topic": "Flowcharts", "q": "Which statement best describes a flowchart?", "opts": ["A list of test data arranged in ascending order", "A diagram showing the physical components connected to a computer so that the solution can be communicated clearly to another programmer", "A table showing each variable's value after every instruction", "A diagram showing the steps in an algorithm and the order in which they are performed"], "a": 3, "why": "A flowchart represents an algorithm diagrammatically, showing its steps and their sequence."}, {"topic": "Flowchart decisions", "q": "What is a key feature of a decision symbol in a flowchart?", "opts": ["It has two exit paths, normally labelled to show the outcomes such as Yes and No", "It must have exactly one exit path and cannot be used in a loop", "It is used only to display a message to the user", "It stores a value permanently in a file"], "a": 0, "why": "A decision symbol selects the next path and has two outgoing paths, which should be clearly labelled."}, {"topic": "Pseudocode", "q": "Which description of pseudocode is correct?", "opts": ["A programming language that must be translated by an assembler while retaining the exact syntax rules of a particular language", "A way of describing an algorithm using English-like keywords without strict programming-language syntax", "A diagram that uses standard symbols to represent an algorithm", "A trace table that records the value of every variable"], "a": 1, "why": "Pseudocode describes an algorithm using structured, English-like keywords without the strict syntax rules of a programming language."}, {"topic": "Purpose of an algorithm", "q": "When explaining the purpose of an unfamiliar algorithm, what should be identified?", "opts": ["Only the name of the programming language it resembles", "The number of variables declared, without considering their use including the purpose of each stage and the data it uses", "The inputs, processing and outputs, and how they combine to achieve the task", "The layout and colours used in any flowchart"], "a": 2, "why": "The purpose is explained by identifying the data used, the processing performed and the results produced."}, {"topic": "Linear search", "q": "How does a linear search find a value in a list?", "opts": ["It repeatedly swaps neighbouring items until the required value is first", "It compares the middle item and discards half the list after each comparison", "It sorts the list before checking only its final item", "It examines each item in turn until a match is found or the list ends"], "a": 3, "why": "A linear search inspects list items one by one until it finds the target or has checked every item."}, {"topic": "Linear search", "q": "A linear search checks the first six items of a list and finds the target in the sixth position. How many comparisons have been made?", "opts": ["6", "5", "7", "3"], "a": 0, "why": "The search compares each item in turn, so finding the sixth item requires six comparisons."}, {"topic": "Totalling", "q": "An algorithm inputs 8 numbers and calculates their sum. Which operation is essential to the totalling process?", "opts": ["Set the total to the first input and never change it", "Add each input value to an accumulating total", "Increase the total by one for every input, regardless of its value", "Compare each input with the previous input and swap them if necessary"], "a": 1, "why": "Totalling uses an accumulator: each input value is added to the running total."}, {"topic": "Counting", "q": "An algorithm counts how many of 20 entered marks are at least 50. What should happen when a mark is 50 or more?", "opts": ["The total should be increased by the value of the mark", "The mark should be swapped with the next mark", "A counter should be increased by 1", "The average should be recalculated and stored as the counter"], "a": 2, "why": "A counting algorithm increments a counter once for each item that meets the specified condition."}, {"topic": "Average", "q": "An algorithm has calculated the total of 12 values. Which calculation gives the average?", "opts": ["Total × 12", "12 − Total", "Total + 12", "Total ÷ 12"], "a": 3, "why": "The average is calculated by dividing the total by the number of values."}, {"topic": "Maximum and minimum", "q": "A program must find the largest and smallest values in a list. Which approach is appropriate?", "opts": ["Initialise both highest and lowest using the first value, then compare each remaining value and update either when necessary", "Initialise highest to zero and lowest to 100 for every possible data set without needing to inspect or compare the remaining values", "Sort the list alphabetically and use the first and last values", "Add every value to a counter and use the final counter as both results"], "a": 0, "why": "Using the first list value to initialise both variables avoids assuming that the data must be positive or within a particular range."}, {"topic": "Bubble sort", "q": "What happens during one comparison in a bubble sort?", "opts": ["The current item is compared with every item in the list", "An item is compared with the next item and the pair is swapped if they are in the wrong order", "The middle item is compared with the first and last items", "The smallest item is immediately moved to the first position without further comparisons"], "a": 1, "why": "Bubble sort compares adjacent items and swaps them when they are in the wrong order."}, {"topic": "Bubble sort", "q": "A list is being sorted into ascending order using bubble sort. What should happen if the left-hand value is greater than the value immediately to its right?", "opts": ["Both values should be deleted and entered again", "The left-hand value should be copied to the end of the list", "The two values should be swapped", "The algorithm should stop because the list is already sorted"], "a": 2, "why": "For ascending order, adjacent values are swapped when the left-hand value is greater than the right-hand value."}, {"topic": "Bubble sort", "q": "Why does bubble sort make repeated passes through a list?", "opts": ["Each pass removes one item from the list permanently", "A single pass always places every item in its final position", "The list must be searched from the end before it can be sorted before checking whether any further swaps are needed", "One pass may place an item correctly, but other items can remain out of order"], "a": 3, "why": "A pass moves some values towards their correct positions, but further passes may be needed to sort the entire list."}, {"topic": "Validation", "q": "What is validation?", "opts": ["Automated checking that input data is reasonable before it is accepted by a computer system", "Checking that data has been copied exactly from its original source even if the values are already arranged in the required order", "Checking that a program produces the same output on two computers", "Checking that a user has permission to open a file"], "a": 0, "why": "Validation checks the reasonableness of data before the system accepts it."}, {"topic": "Verification", "q": "What is verification used to check?", "opts": ["Whether the data is within an allowed numerical range", "Whether data has been copied or transferred accurately and has not changed", "Whether an algorithm has the fewest possible instructions", "Whether a program has been divided into suitable sub-systems"], "a": 1, "why": "Verification checks that data has been accurately copied or transferred."}, {"topic": "Validation checks", "q": "A mark must be a whole number from 0 to 100 inclusive. Which validation checks are suitable?", "opts": ["Format check only", "Length check only", "Range check and type check", "Check digit and presence check only"], "a": 2, "why": "A range check ensures the value is between 0 and 100; a type check ensures it is a whole number/integer."}, {"topic": "Length and presence checks", "q": "A form requires a password of exactly eight characters and requires the field not to be left blank. Which checks are being used?", "opts": ["Range check and type check", "Format check and check digit", "Verification and visual check by checking that the field contains a value of the correct data type", "Length check and presence check"], "a": 3, "why": "A length check checks the number of characters; a presence check ensures that data has been entered."}, {"topic": "Format check", "q": "A date must be entered in the format DD/MM/YYYY. Which validation check is most directly suited to this requirement?", "opts": ["Format check", "Range check", "Check digit", "Presence check"], "a": 0, "why": "A format check verifies that data follows a specified pattern, such as DD/MM/YYYY."}, {"topic": "Check digit", "q": "What is the main purpose of a check digit?", "opts": ["To ensure that a password contains exactly eight characters", "To help detect errors in data entry or transcription by calculating and checking an extra digit", "To ensure that a number is within a specified minimum and maximum", "To prove that the person entering data is authorised to do so"], "a": 1, "why": "A check digit is calculated from the other digits and can help identify errors when data is entered or transferred."}, {"topic": "Verification methods", "q": "Which pair contains verification methods described in this chapter?", "opts": ["Range check and length check", "Type check and presence check", "Visual check and double entry", "Format check and check digit"], "a": 2, "why": "Visual checking and double entry are verification methods used to check that data has been entered accurately."}, {"topic": "Test data", "q": "An algorithm accepts examination marks from 0 to 100 inclusive. Which set is normal test data?", "opts": ["-1, 101 and 'absent'", "0 and 100 only", "A blank value and the word 'fifty'", "45, 67 and 82"], "a": 3, "why": "Normal data is data that a program is expected to accept during ordinary use."}, {"topic": "Extreme and boundary data", "q": "For a mark range of 0 to 100 inclusive, which statement correctly distinguishes extreme data from boundary data?", "opts": ["Extreme data includes the smallest and largest accepted values (0 and 100); boundary testing also checks values just outside the limits (such as -1 and 101)", "Extreme data is always rejected, while boundary data is always accepted", "Extreme data consists of typical values near the middle of the range; boundary data consists of text", "Extreme data tests the speed of the algorithm, while boundary data tests its accuracy"], "a": 0, "why": "Extreme data uses the smallest and largest valid values. Boundary data tests values at the limits and just beyond them to establish where acceptance changes."}, {"topic": "Trace tables", "q": "What is a dry run of an algorithm?", "opts": ["Running the program on a computer using only abnormal data", "Manually working through an algorithm step by step using test data and recording changes", "Rewriting an algorithm in a different programming language", "Checking that data has been copied accurately using double entry without recording any changes to variables or output values"], "a": 1, "why": "A dry run manually follows the algorithm, recording variable changes and outputs in a trace table."}];
+let order = questions.map((_,i)=>i), current=0, answers={}, submitted=false;
+function shuffleOptions(q){
+  const items=q.opts.map((t,i)=>({text:t,correct:i===q.a}));
+  // A deterministic per-question rotation gives a varied, balanced answer position.
+  const shift=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][q.index];
+  return items.slice(shift).concat(items.slice(0,shift));
+}
+function render(){
+ const q=questions[order[current]]; q.index=order[current];
+ document.getElementById('counter').textContent=`Question ${current+1} of ${questions.length}`;
+ document.getElementById('answered').textContent=`· ${Object.keys(answers).length} answered`;
+ document.getElementById('progress').style.width=`${(Object.keys(answers).length/questions.length)*100}%`;
+ const opts=shuffleOptions(q);
+ const letters=['A','B','C','D'];
+ document.getElementById('quiz').innerHTML=`<section class="question"><div class="qhead"><span class="qnum">QUESTION ${current+1}</span><span class="topic">${q.topic}</span></div><p class="prompt">${q.q}</p><div class="options">${opts.map((o,i)=>`<label class="option ${answers[order[current]]===o.text?'selected':''}"><input type="radio" name="answer" value="${esc(o.text)}" ${answers[order[current]]===o.text?'checked':''}><span><b>${letters[i]}.</b> ${esc(o.text)}</span></label>`).join('')}</div></section>`;
+ document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[order[current]]=e.target.value;render()}));
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').style.display=current===questions.length-1?'none':'inline-block';
+ document.getElementById('submit').style.display=current===questions.length-1?'inline-block':'none';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;render()}};
+document.getElementById('next').onclick=()=>{if(current<questions.length-1){current++;render()}};
+document.getElementById('submit').onclick=()=>{
+ if(Object.keys(answers).length<questions.length){if(!confirm(`You have answered ${Object.keys(answers).length} of ${questions.length}. Submit anyway?`))return;}
+ submitted=true;showResults();
+};
+function showResults(){
+ let score=0; const review=[];
+ questions.forEach((q,i)=>{
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct)score++;
+   review.push(`<div class="review-item"><strong>${i+1}. ${esc(q.q)}</strong><div class="small">Your answer: ${chosen?esc(chosen):'Not answered'}</div><div class="small">Correct answer: <b>${esc(correct)}</b></div><p>${esc(q.why)}</p></div>`);
+ });
+ document.getElementById('quiz').style.display='none';
+ document.querySelector('.controls').style.display='none';
+ document.querySelector('.topline').style.display='none';
+ document.querySelector('.progress-wrap').style.display='none';
+ document.getElementById('results').style.display='block';
+ document.getElementById('score').textContent=`${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+ document.getElementById('comment').textContent=score>=26?'Excellent work. You have a very secure grasp of this chapter.':score>=22?'Strong result. Review the explanations for the questions you missed.':score>=17?'A sound start, but revisit the topics where you lost marks before attempting the quiz again.':'Use the answer explanations to identify gaps, then revise the chapter and try again.';
+ document.getElementById('review').innerHTML=review.join('');
+}
+function sendReport(){
+ const total=questions.length;
+ let score=0;
+ const topicTotals={}, topicCorrect={};
+ const lines=[];
+ questions.forEach((q,i)=>{
+   const topic=q.topic;
+   topicTotals[topic]=(topicTotals[topic]||0)+1;
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct){score++;topicCorrect[topic]=(topicCorrect[topic]||0)+1;}
+   lines.push(`${i+1}. ${q.topic}\nYour answer: ${chosen||"Not answered"}\nCorrect answer: ${correct}\n${chosen===correct?"Result: Correct":"Result: Incorrect / unanswered"}\n`);
+ });
+ const pct=Math.round(score/total*100);
+ const topicLines=Object.keys(topicTotals).map(t=>`${t}: ${topicCorrect[t]||0}/${topicTotals[t]}`).join("\n");
+ const body=[
+   "Chapter 7: Algorithm design and problem solving – Quiz Performance Report",
+   `Date: ${new Date().toLocaleString()}`,
+   `Score: ${score}/${total} (${pct}%)`,
+   "",
+   "TOPIC BREAKDOWN",
+   topicLines,
+   "",
+   "QUESTION-BY--QUESTION REPORT",
+   ...lines,
+   "Generated by the Chapter 7 IGCSE Computer Science quiz."
+ ].join("\n");
+ const subject=`IGCSE Computer Science Chapter 7 Quiz – ${score}/${total} (${pct}%)`;
+ const url="https://mail.google.com/mail/?view=cm&fs=1&to=carlosg%40sunwayeducation.info&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ window.open(url,"_blank","noopener");
+}
+function restart(){answers={};current=0;submitted=false;document.getElementById('results').style.display='none';document.getElementById('quiz').style.display='block';document.querySelector('.controls').style.display='flex';document.querySelector('.topline').style.display='flex';document.querySelector('.progress-wrap').style.display='block';render();window.scrollTo(0,0);}
+render();
+</script>
+</body></html>
